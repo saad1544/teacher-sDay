@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Teacher's Day - Starry Celebration</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            perspective: 1000px;
+            color: white;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        /* Screen Border Effect */
+        .screen-border {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .border-corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #FFFFFF;
+            opacity: 0.7;
+        }
+
+        .corner-tl {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-tr {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-bl {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-br {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .border-sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FFFFFF;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 8px #FFFFFF;
+        }
+
+        /* Curtain Scene */
+        .curtain-scene {
+            z-index: 10;
+        }
+
+        .curtains-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .curtain {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(45deg, #d32f2f, #f44336, #ff5252);
+            box-shadow: 0 0 30px rgba(211, 47, 47, 0.7);
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .curtain-left {
+            left: 0;
+            border-right: 5px solid #b71c1c;
+        }
+
+        .curtain-right {
+            right: 0;
+            border-left: 5px solid #b71c1c;
+        }
+
+        .curtain-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            opacity: 1;
+            z-index: 2;
+            transform-style: preserve-3d;
+            line-height: 1.3;
+            width: 90%;
+        }
+
+        .curtain-line {
+            display: block;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .letter {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .spotlight {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* Cinema Screen Scene */
+        .cinema-scene {
+            z-index: 9;
+            display: none;
+            background: #000;
+            transform-style: preserve-3d;
+        }
+
+        .cinema-screen {
+            width: 85%;
+            max-width: 800px;
+            height: 55%;
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            border: 12px solid #333;
+            border-radius: 8px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(8deg);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .screen-content {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            text-align: center;
+            opacity: 0;
+        }
+
+        .screen-title {
+            font-size: 2.2rem;
+            margin: 30px 0;
+            color: #FFFFFF;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .screen-message {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #fff;
+            margin-bottom: 50px;
+        }
+
+        /* Flower Scene */
+        .flower-scene {
+            z-index: 8;
+            display: none;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a4a);
+        }
+
+        .flowers-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 1.8rem;
+            opacity: 0;
+            transform-style: preserve-3d;
+        }
+
+        /* Sky Scene */
+        .sky-scene {
+            z-index: 7;
+            display: none;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a4a, #2a2a6a);
+        }
+
+        .sky {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            transform-style: preserve-3d;
+        }
+
+        .letter-star {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #FFFFFF;
+            border-radius: 50%;
+            opacity: 0;
+            transform-style: preserve-3d;
+            box-shadow: 0 0 8px #FFFFFF, 0 0 16px #FFFFFF;
+            transition: all 1.5s ease-out;
+        }
+
+        .fireworks-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+            transform-style: preserve-3d;
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .curtain-text {
+                font-size: 2.5rem;
+            }
+            
+            .screen-title {
+                font-size: 1.8rem;
+                margin: 20px 0;
+            }
+            
+            .screen-message {
+                font-size: 1.1rem;
+                line-height: 1.5;
+            }
+            
+            .cinema-screen {
+                width: 90%;
+                height: 50%;
+                border-width: 8px;
+            }
+            
+            .border-corner {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .corner-tl, .corner-tr, .corner-bl, .corner-br {
+                top: 10px;
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .curtain-text {
+                font-size: 1.8rem;
+            }
+            
+            .screen-title {
+                font-size: 1.5rem;
+                margin: 15px 0;
+            }
+            
+            .screen-message {
+                font-size: 0.9rem;
+                line-height: 1.4;
+            }
+            
+            .cinema-screen {
+                width: 95%;
+                height: 45%;
+                border-width: 6px;
+            }
+            
+            .border-corner {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .flower {
+                font-size: 1.5rem;
+            }
+            
+            .letter-star {
+                width: 5px;
+                height: 5px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .curtain-text {
+                font-size: 1.5rem;
+            }
+            
+            .screen-title {
+                font-size: 1.3rem;
+            }
+            
+            .screen-message {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Screen Border Effect -->
+    <div class="screen-border">
+        <div class="border-corner corner-tl"></div>
+        <div class="border-corner corner-tr"></div>
+        <div class="border-corner corner-bl"></div>
+        <div class="border-corner corner-br"></div>
+    </div>
+
+    <!-- Curtain Scene -->
+    <div class="scene curtain-scene">
+        <div class="curtains-container">
+            <div class="curtain curtain-left"></div>
+            <div class="curtain curtain-right"></div>
+            <div class="spotlight"></div>
+            <div class="curtain-text">
+                <span class="curtain-line" id="line1">FOR THE</span>
+                <span class="curtain-line" id="line2">BEST</span>
+                <span class="curtain-line" id="line3">TEACHER</span>
+                <span class="curtain-line" id="line4">I KNOW</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cinema Screen Scene -->
+    <div class="scene cinema-scene">
+        <div class="cinema-screen">
+            <div class="screen-content">
+                <div class="screen-title">A Special Tribute</div>
+                <div class="screen-message">
+                    I didn't study one of the subjects from you for a day or two when our teacher was absent in 10th grade.<br>
+                    But you became my inspiration back in 9th, during the inter-school test when you were our head.<br>
+                    <br>
+                    At that time, I didn't really want to give any test.<br>
+                    I just used to attempt enough questions to pass and then return the paper.<br>
+                    But one day, it was the chemistry test.<br>
+                    I attempted only part of it, and you called me to your desk.<br>
+                    You asked why I hadn't completed the test.<br>
+                    I told you that I didn't know the answers to the remaining questions because I hadn't been feeling well for a few days and had even been admitted to the hospital.<br>
+                    <br>
+                    You gave me the book right there.<br>
+                    I learned the questions while sitting at your desk and then completed my paper.<br>
+                    I still remember those concepts even now.<br>
+                    <br>
+                    My respect for you grew even more when I made a mistake afterwards.<br>
+                    Instead of returning my test paper, I kept it with me and took it home.<br>
+                    I was caught.<br>
+                    The next day you came to our class and called me outside, but you forgave me, and I promised I would never do anything like that again.<br>
+                    <br>
+                    The habit of trying to pass tests without really studying started because of an incident back in 8th grade during the inter-school exam.<br>
+                    Before that, I never cheated — if I didn't know an answer, I would just leave it blank.<br>
+                    But during that inter-school test, one student kept asking me again and again to show him my answer sheet.<br>
+                    I kept refusing and ignored him, and finally I just said to him, "I don't know."<br>
+                    For that, I was slapped in front of the whole hall.<br>
+                    I kept saying I hadn't done anything, but still my paper was snatched, even though other students were actually cheating.<br>
+                    <br><br>
+                    Your impact lasts a lifetime.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flower Scene -->
+    <div class="scene flower-scene">
+        <div class="flowers-container" id="flowers"></div>
+    </div>
+
+    <!-- Sky Scene -->
+    <div class="scene sky-scene">
+        <div class="sky" id="sky"></div>
+        <div class="fireworks-container" id="fireworks"></div>
+        <!-- No final-text div - only stars will form the message -->
+    </div>
+
+    <script>
+        class TeachersDayCelebration {
+            constructor() {
+                this.currentScene = 0;
+                this.scenes = [
+                    'curtain-scene',
+                    'cinema-scene',
+                    'flower-scene',
+                    'sky-scene'
+                ];
+                
+                this.initAudio();
+                this.setupMobileOptimizations();
+                this.createStars();
+                this.createBorderEffects();
+                
+                // Start the experience
+                setTimeout(() => {
+                    this.startExperience();
+                }, 500);
+            }
+
+            initAudio() {
+                // Initialize audio context and sounds
+                this.applauseSound = new Howl({
+                    src: ['https://assets.mixkit.co/sfx/preview/mixkit-audience-clapping-strongly-476.mp3'],
+                    volume: 0.7
+                });
+                
+                this.backgroundMusic = new Howl({
+                    src: ['https://assets.mixkit.co/sfx/preview/mixkit-happy-whistling-438.mp3'],
+                    volume: 0.5,
+                    loop: true
+                });
+                
+                this.fireworkSound = new Howl({
+                    src: ['https://assets.mixkit.co/sfx/preview/mixkit-firework-explosion-3096.mp3'],
+                    volume: 0.3
+                });
+            }
+
+            setupMobileOptimizations() {
+                // Reduce particle count on mobile for better performance
+                if (window.innerWidth < 768) {
+                    this.fireworkCount = 12;
+                    this.flowerCount = 12;
+                    this.starCount = 40;
+                    this.letterStarCount = 600;
+                } else {
+                    this.fireworkCount = 20;
+                    this.flowerCount = 20;
+                    this.starCount = 80;
+                    this.letterStarCount = 900;
+                }
+            }
+
+            createBorderEffects() {
+                const border = document.querySelector('.screen-border');
+                
+                // Create sparkles for the border
+                for (let i = 0; i < 16; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'border-sparkle';
+                    
+                    // Position sparkles around the corners
+                    const corner = i % 4;
+                    let left, top;
+                    
+                    switch(corner) {
+                        case 0: // top-left
+                            left = 15 + Math.random() * 8;
+                            top = 15 + Math.random() * 8;
+                            break;
+                        case 1: // top-right
+                            left = 92 - Math.random() * 8;
+                            top = 15 + Math.random() * 8;
+                            break;
+                        case 2: // bottom-left
+                            left = 15 + Math.random() * 8;
+                            top = 92 - Math.random() * 8;
+                            break;
+                        case 3: // bottom-right
+                            left = 92 - Math.random() * 8;
+                            top = 92 - Math.random() * 8;
+                            break;
+                    }
+                    
+                    sparkle.style.left = `${left}%`;
+                    sparkle.style.top = `${top}%`;
+                    
+                    border.appendChild(sparkle);
+                    
+                    // Animate sparkle
+                    gsap.to(sparkle, {
+                        duration: 1 + Math.random() * 2,
+                        opacity: 1,
+                        scale: 1.5,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                        delay: i * 0.3
+                    });
+                }
+            }
+
+            createStars() {
+                const sky = document.getElementById('sky');
+                
+                for (let i = 0; i < this.starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    
+                    // Random position and size
+                    const left = Math.random() * 100;
+                    const top = Math.random() * 100;
+                    const size = 1 + Math.random() * 2;
+                    const opacity = 0.3 + Math.random() * 0.7;
+                    
+                    star.style.left = `${left}%`;
+                    star.style.top = `${top}%`;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.opacity = opacity;
+                    
+                    // Add twinkle animation
+                    gsap.to(star, {
+                        duration: 1 + Math.random() * 2,
+                        opacity: 0.2,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut"
+                    });
+                    
+                    sky.appendChild(star);
+                }
+            }
+
+            startExperience() {
+                // Play background music
+                this.backgroundMusic.play();
+                
+                // Start with curtain text animation
+                this.animateCurtainText();
+            }
+
+            animateCurtainText() {
+                const spotlight = document.querySelector('.spotlight');
+                const line1 = document.getElementById('line1');
+                const line2 = document.getElementById('line2');
+                const line3 = document.getElementById('line3');
+                const line4 = document.getElementById('line4');
+                
+                // Animate spotlight
+                gsap.to(spotlight, {
+                    duration: 2,
+                    opacity: 0.7,
+                    scale: 2,
+                    ease: "power2.out"
+                });
+                
+                // Animate lines one by one with delay
+                gsap.to(line1, {
+                    duration: 1,
+                    opacity: 1,
+                    y: 0,
+                    ease: "back.out(1.7)",
+                    delay: 0.5
+                });
+                
+                gsap.to(line2, {
+                    duration: 1,
+                    opacity: 1,
+                    y: 0,
+                    ease: "back.out(1.7)",
+                    delay: 1.5
+                });
+                
+                gsap.to(line3, {
+                    duration: 1,
+                    opacity: 1,
+                    y: 0,
+                    ease: "back.out(1.7)",
+                    delay: 2.5
+                });
+                
+                gsap.to(line4, {
+                    duration: 1,
+                    opacity: 1,
+                    y: 0,
+                    ease: "back.out(1.7)",
+                    delay: 3.5,
+                    onComplete: () => {
+                        // Automatically open curtains after text animation
+                        setTimeout(() => {
+                            this.nextScene();
+                        }, 1500);
+                    }
+                });
+            }
+
+            nextScene() {
+                // Hide current scene
+                const currentScene = document.querySelector(`.${this.scenes[this.currentScene]}`);
+                if (currentScene) {
+                    currentScene.style.display = 'none';
+                }
+                
+                // Move to next scene
+                this.currentScene++;
+                
+                if (this.currentScene < this.scenes.length) {
+                    const nextScene = document.querySelector(`.${this.scenes[this.currentScene]}`);
+                    nextScene.style.display = 'flex';
+                    
+                    // Trigger scene-specific animations
+                    switch(this.currentScene) {
+                        case 1:
+                            this.openCurtains();
+                            break;
+                        case 2:
+                            this.createFlowers();
+                            break;
+                        case 3:
+                            this.createFireworks();
+                            break;
+                    }
+                }
+            }
+
+            openCurtains() {
+                const curtainLeft = document.querySelector('.curtain-left');
+                const curtainRight = document.querySelector('.curtain-right');
+                const spotlight = document.querySelector('.spotlight');
+                
+                // Play applause sound
+                this.applauseSound.play();
+                
+                // Open curtains with 3D effect
+                gsap.to([curtainLeft, curtainRight], {
+                    duration: 2,
+                    x: '-100%',
+                    rotationY: -80,
+                    ease: "power2.out",
+                    onComplete: () => {
+                        // Show cinema screen content
+                        this.showCinemaScreen();
+                    }
+                });
+                
+                // Fade out spotlight
+                gsap.to(spotlight, {
+                    duration: 1,
+                    opacity: 0,
+                    scale: 0
+                });
+            }
+
+            showCinemaScreen() {
+                const screenContent = document.querySelector('.screen-content');
+                const cinemaScreen = document.querySelector('.cinema-screen');
+                
+                // Calculate the total height needed for scrolling
+                const contentHeight = screenContent.scrollHeight;
+                const screenHeight = cinemaScreen.clientHeight;
+                const scrollDistance = contentHeight - screenHeight + 100; // Extra padding
+                
+                // Animate screen content appearance and scrolling
+                gsap.to(screenContent, {
+                    duration: 2,
+                    opacity: 1,
+                    ease: "power2.out",
+                    onComplete: () => {
+                        // Start slow scrolling animation
+                        gsap.to(screenContent, {
+                            duration: 60, // Very slow scrolling for easy reading
+                            y: -scrollDistance,
+                            ease: "none",
+                            onComplete: () => {
+                                // Move to next scene after scrolling completes
+                                setTimeout(() => {
+                                    this.nextScene();
+                                }, 2000);
+                            }
+                        });
+                    }
+                });
+            }
+
+            createFlowers() {
+                const container = document.getElementById('flowers');
+                const flowers = ['🌸', '🌺', '🌷', '🌹', '💐', '🥀', '🌼', '🌻'];
+                
+                for (let i = 0; i < this.flowerCount; i++) {
+                    setTimeout(() => {
+                        const flower = document.createElement('div');
+                        flower.className = 'flower';
+                        flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                        
+                        // Random position at bottom
+                        const left = Math.random() * 100;
+                        const bottom = -10;
+                        
+                        flower.style.left = `${left}%`;
+                        flower.style.bottom = `${bottom}%`;
+                        
+                        container.appendChild(flower);
+                        
+                        // Animate flower with 3D rotation
+                        gsap.to(flower, {
+                            duration: 3 + Math.random() * 2,
+                            bottom: '100%',
+                            opacity: 1,
+                            rotationY: 360,
+                            rotationX: 180,
+                            ease: "power1.out",
+                            onComplete: () => {
+                                if (i === this.flowerCount - 1) {
+                                    // Move to next scene after all flowers
+                                    setTimeout(() => {
+                                        this.nextScene();
+                                    }, 1000);
+                                }
+                            }
+                        });
+                        
+                    }, i * 150);
+                }
+            }
+
+            createFireworks() {
+                const container = document.getElementById('fireworks');
+                const colors = ['#FF5252', '#FFEB3B', '#4CAF50', '#2196F3', '#9C27B0', '#FF9800'];
+                
+                let fireworksCompleted = 0;
+                
+                for (let i = 0; i < this.fireworkCount; i++) {
+                    setTimeout(() => {
+                        // Create firework trail
+                        const firework = document.createElement('div');
+                        firework.className = 'firework';
+                        
+                        // Random position at bottom and color
+                        const left = 10 + Math.random() * 80;
+                        const color = colors[Math.floor(Math.random() * colors.length)];
+                        
+                        firework.style.left = `${left}%`;
+                        firework.style.backgroundColor = color;
+                        firework.style.color = color;
+                        
+                        container.appendChild(firework);
+                        
+                        // Animate firework from bottom to top
+                        gsap.fromTo(firework, 
+                            {
+                                bottom: '0%',
+                                scale: 0,
+                                opacity: 1
+                            },
+                            {
+                                duration: 1 + Math.random() * 2,
+                                bottom: `${70 + Math.random() * 25}%`,
+                                scale: 1,
+                                ease: "power2.out"
+                            }
+                        );
+                        
+                        // Explode effect at the top
+                        setTimeout(() => {
+                            // Play firework sound
+                            this.fireworkSound.play();
+                            
+                            // Create explosion particles
+                            this.createExplosion(left, parseFloat(firework.style.bottom), color);
+                            
+                            // Remove the trail
+                            gsap.to(firework, {
+                                duration: 0.2,
+                                opacity: 0,
+                                onComplete: () => {
+                                    container.removeChild(firework);
+                                    fireworksCompleted++;
+                                    
+                                    // When all fireworks are done, create star message
+                                    if (fireworksCompleted === this.fireworkCount) {
+                                        setTimeout(() => {
+                                            this.createStarMessage();
+                                        }, 1000);
+                                    }
+                                }
+                            });
+                        }, 1000 + Math.random() * 1000);
+                        
+                    }, i * 600);
+                }
+            }
+
+            createExplosion(x, y, color) {
+                const container = document.getElementById('fireworks');
+                const particleCount = 12;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'firework';
+                    
+                    particle.style.left = `${x}%`;
+                    particle.style.bottom = `${y}%`;
+                    particle.style.backgroundColor = color;
+                    particle.style.color = color;
+                    
+                    container.appendChild(particle);
+                    
+                    // Random direction and distance
+                    const angle = (i / particleCount) * Math.PI * 2;
+                    const distance = 5 + Math.random() * 15;
+                    const targetX = x + Math.cos(angle) * distance;
+                    const targetY = y + Math.sin(angle) * distance;
+                    
+                    // Animate particle explosion
+                    gsap.to(particle, {
+                        duration: 1 + Math.random(),
+                        left: `${targetX}%`,
+                        bottom: `${targetY}%`,
+                        scale: 0,
+                        opacity: 0,
+                        ease: "power2.out",
+                        onComplete: () => {
+                            container.removeChild(particle);
+                        }
+                    });
+                }
+            }
+
+            createStarMessage() {
+                const sky = document.getElementById('sky');
+                const lines = [
+                    "HAPPY",
+                    "TEACHER'S",
+                    "DAY!"
+                ];
+                
+                // Enhanced letter shapes for better clarity, especially A, P, Y
+                const letterShapes = {
+                    'H': [
+                        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
+                        [1,3],[2,3],
+                        [3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,6]
+                    ],
+                    'A': [
+                        [0,6],[0,5],
+                        [1,3],[1,4],
+                        [2,0],[2,3],
+                        [3,3],[3,4],
+                        [4,6]
+                    ],
+                    'P':[
+                        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
+                        [1,0],[1,4],
+                        [2,0],[2,1],[2,2],[2,3],[2,4]
+                    ],
+                    'Y': [
+                        [0,0],[0,1],
+                        [1,2],
+                        [2,3],[2,4],[2,5],[2,6],
+                        [3,2],
+                        [4,0],[4,1]
+                    ],
+                    ' ': [],
+                    'T': [
+                        [0,0],[1,0],[2,0],[3,0],[4,0],
+                        [2,1],[2,2],[2,3],[2,4],[2,5],[2,6]
+                    ],
+                    'E': [
+                        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
+                        [1,0],[1,3],[1,6],
+                        [2,0],[2,3],[2,6],
+                        [3,0],[3,6],
+                        [4,0],[4,6]
+                    ],
+                    'C': [
+                        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
+                        [1,0],[1,6],
+                        [2,0],[2,6],
+                        [3,0],[3,6],
+                        [4,1],[4,5]
+                    ],
+                    'R': [
+                        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
+                        [1,0],[1,3],[1,4],
+                        [2,0],[2,1],[2,2],[2,3],[2,5],
+                        [3,6]
+                    ],
+                    "'": [
+                        [2,0],[2,1]
+                    ],
+                    'S': [
+                        [0,1],[0,2],[0,5],[0,6],
+                        [1,0],[1,3],[1,6],
+                        [2,0],[2,3],[2,6],
+                        [3,0],[3,3],[3,6],
+                        [4,0],[4,1],[4,4],[4,5]
+                    ],
+                    'D': [
+                        [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
+                        [1,0],[1,6],
+                        [2,0],[2,6],
+                        [3,0],[3,6],
+                        [4,1],[4,2],[4,3],[4,4],[4,5]
+                    ],
+                    '!': [
+                        [2,0],[2,1],[2,2],[2,3],[2,4],[2,6]
+                    ]
+                };
+                
+                // Create each line of text with stars
+                lines.forEach((line, lineIndex) => {
+                    const centerX = 50;
+                    const centerY = 35 + (lineIndex * 20); // Space lines vertically
+                    const letterSpacing = window.innerWidth < 768 ? 6 : 8;
+                    const cellSize = window.innerWidth < 768 ? 1.0 : 1.2;
+                    
+                    let currentX = centerX - (line.length * letterSpacing / 2);
+                    
+                    // Create letter stars for this line
+                    const starsPerLine = Math.floor(this.letterStarCount / lines.length);
+                    for (let i = 0; i < starsPerLine; i++) {
+                        const star = document.createElement('div');
+                        star.className = 'letter-star';
+                        
+                        // Start from random positions
+                        const startPosX = Math.random() * 100;
+                        const startPosY = Math.random() * 100;
+                        
+                        star.style.left = `${startPosX}%`;
+                        star.style.top = `${startPosY}%`;
+                        star.style.opacity = 0;
+                        
+                        sky.appendChild(star);
+                        
+                        // Calculate which letter this star belongs to
+                        const letterIndex = Math.floor(i / (starsPerLine / line.length));
+                        const letter = line[letterIndex];
+                        const shape = letterShapes[letter] || [];
+                        
+                        // Calculate target position for this star within the letter shape
+                        if (shape.length > 0) {
+                            const pointIndex = i % shape.length;
+                            if (pointIndex < shape.length) {
+                                const [x, y] = shape[pointIndex];
+                                const targetX = currentX + (letterIndex * letterSpacing) + (x * cellSize);
+                                const targetY = centerY + (y * cellSize);
+                                
+                                // Animate star to target position
+                                gsap.to(star, {
+                                    duration: 2.5,
+                                    left: `${targetX}%`,
+                                    top: `${targetY}%`,
+                                    opacity: 1,
+                                    ease: "power2.out",
+                                    delay: (lineIndex * 1) + (i * 0.005),
+                                    onComplete: () => {
+                                        // Add twinkling effect to letter stars
+                                        gsap.to(star, {
+                                            duration: 1 + Math.random(),
+                                            opacity: 0.8,
+                                            repeat: -1,
+                                            yoyo: true,
+                                            ease: "sine.inOut"
+                                        });
+                                    }
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize the celebration when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new TeachersDayCelebration();
+        });
+    </script>
+</body>
+</html>
